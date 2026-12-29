@@ -255,8 +255,22 @@ def test_apocalyptic_mode_is_disabled_by_default_and_keeps_third_team(editor, qt
     dialog.team_rows[2][0][0].setCurrentText('角色0')
     assert dialog.validate_inputs()
     assert dialog.values()['apocalyptic_stellar_enable'] is False
+    # 换队重置成绩默认不授权，勾选后才写入配置。
+    assert not dialog.stellar_team_reset_enable.isChecked()
+    assert dialog.values()['apocalyptic_stellar_team_reset_enable'] is False
+    dialog.stellar_team_reset_enable.setChecked(True)
+    assert dialog.values()['apocalyptic_stellar_team_reset_enable'] is True
     dialog.stellar_enable.setChecked(True)
     assert not dialog.validate_inputs()
+
+
+@pytest.mark.parametrize('prefix,highest', [('forgottenhall', 12), ('purefiction', 4)])
+def test_team_reset_option_only_for_apocalyptic(editor, qtbot, prefix, highest):
+    _, _, _, parent = editor
+    dialog = module.ChallengeConfigDialog('test', prefix, highest, parent)
+    qtbot.addWidget(dialog)
+    assert dialog.stellar_team_reset_enable is None
+    assert 'apocalyptic_stellar_team_reset_enable' not in dialog.values()
 
 
 def test_reversed_range_is_rejected(editor):

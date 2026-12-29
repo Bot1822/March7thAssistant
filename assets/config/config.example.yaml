@@ -434,6 +434,7 @@ purefiction_timestamp: 0 # 上次运行虚构叙事的时间戳，用于记录�
 # 末日幻影配置
 apocalyptic_enable: false # 是否启用末日幻影功能。true 开启，false 关闭。
 apocalyptic_stellar_enable: false # 是否启用末日幻影星启模式；默认使用常规模式。
+apocalyptic_stellar_team_reset_enable: false # 星启换队时是否允许自动确认重置对应关卡成绩；默认关闭，遇到重置确认框会保留成绩并停止。
 apocalyptic_preset_enable: false # 是否改用游戏内预设编队配队；默认关闭以兼容按角色选人。
 apocalyptic_preset_team1: "" # 末日幻影队伍1使用的预设编队名称（来自 challenge_preset_teams）。
 apocalyptic_preset_team2: "" # 末日幻影队伍2使用的预设编队名称。

@@ -6254,6 +6254,10 @@ msgstr "파티 {index}"
 msgid "启用星启模式"
 msgstr "스타라이즈 모드 활성화"
 
+#: app/challenge_config_dialog.py:80
+msgid "星启换队时允许重置对应关卡成绩"
+msgstr "스타라이즈 편성 변경 시 해당 스테이지 기록 초기화 허용"
+
 #: app/challenge_config_dialog.py:77
 msgid "队伍三仅用于星启模式"
 msgstr "세 번째 파티는 스타라이즈 모드에서만 사용됩니다"

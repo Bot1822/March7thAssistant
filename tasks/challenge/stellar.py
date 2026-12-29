@@ -262,11 +262,37 @@ class StellarChallenge:
             return
         if not auto.click_element_with_pos(button):
             raise RuntimeError("确认末日幻影星启编队失败")
+        reset_confirmed = False
         for _ in range(10):
             if auto.find_element("当前队伍", "text", crop=(0.36, 0.70, 0.15, 0.07), include=False):
                 return
+            if not reset_confirmed and self._team_reset_dialog_visible():
+                # 已有成绩时更换编队会先弹重置确认；自动重置会清掉对应关卡成绩，
+                # 默认不授权：点取消保留成绩并明确报错，等待用户恢复原阵容或开启允许重置。
+                if not cfg.get_value("apocalyptic_stellar_team_reset_enable", False):
+                    auto.click_element("取消", "text", crop=(0.30, 0.55, 0.18, 0.15), include=False)
+                    raise RuntimeError(
+                        "更换编队会重置对应关卡成绩，已停止并保留原成绩。"
+                        "请恢复原阵容，或在末日幻影配置中开启「星启换队时允许重置对应关卡成绩」后重试")
+                # 已授权也只在弹窗右侧精确确认一次，之后继续等待详情页确认弹窗已消失。
+                if not auto.click_element("确认", "text", crop=(0.50, 0.55, 0.25, 0.15), include=False):
+                    raise RuntimeError("更换编队重置确认框的确认按钮点击失败，已停止")
+                reset_confirmed = True
             time.sleep(1)
         raise RuntimeError("确认编队后未返回末日幻影节点详情页")
+
+    @staticmethod
+    def _team_reset_dialog_visible():
+        """识别星启换队的重置成绩确认框：正文特征短语与左右按钮同时成立才算。"""
+        crop = (0.25, 0.35, 0.50, 0.30)
+        if not auto.find_element("更换编队", "text", crop=crop, include=True):
+            return False
+        if not auto.find_element("重置对应关卡", "text", crop=crop, include=True, need_ocr=False):
+            return False
+        return bool(auto.find_element("取消", "text", crop=(0.30, 0.55, 0.18, 0.15),
+                                      include=False, need_ocr=False)
+                    and auto.find_element("确认", "text", crop=(0.50, 0.55, 0.25, 0.15),
+                                          include=False, need_ocr=False))
 
     def _prepare_teams(self):
         if not auto.click_element("./assets/images/forgottenhall/reset.png", "image", 0.8,

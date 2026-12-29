@@ -6216,6 +6216,10 @@ msgstr "隊伍 {index}"
 msgid "启用星启模式"
 msgstr "啟用星啟模式"
 
+#: app/challenge_config_dialog.py:80
+msgid "星启换队时允许重置对应关卡成绩"
+msgstr "星啟換隊時允許重置對應關卡成績"
+
 #: app/challenge_config_dialog.py:77
 msgid "队伍三仅用于星启模式"
 msgstr "隊伍三僅用於星啟模式"

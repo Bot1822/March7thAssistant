@@ -809,6 +809,10 @@ msgstr ""
 msgid "启用星启模式"
 msgstr ""
 
+#: app/challenge_config_dialog.py:80
+msgid "星启换队时允许重置对应关卡成绩"
+msgstr ""
+
 #: app/challenge_config_dialog.py:77
 msgid "队伍三仅用于星启模式"
 msgstr ""

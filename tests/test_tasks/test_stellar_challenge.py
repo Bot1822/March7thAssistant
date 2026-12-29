@@ -1031,3 +1031,88 @@ def test_invalid_range_is_rejected_before_ui_actions(stellar, levels):
     with pytest.raises(ValueError, match='关卡范围'):
         stellar.runner.run_selected_levels()
     stellar.auto.click_element.assert_not_called()
+
+
+def _confirm_teams_with_reset_dialog(stellar, monkeypatch, *, allowed, dialog='reset',
+                                     confirm_click=True, dialog_clears=True, delay=2):
+    """模拟确认编队后延迟出现换队重置确认框，返回点击记录。"""
+    runner = stellar.runner
+    monkeypatch.setattr(runner, '_apocalyptic_team_screen', Mock(return_value=True))
+    stellar.cfg.get_value.side_effect = (
+        lambda key, default=None: allowed
+        if key == 'apocalyptic_stellar_team_reset_enable' else default)
+    state = {'page': 'teams', 'waits': 0}
+    clicks = []
+
+    def find(target, *args, **kwargs):
+        if state['page'] == 'teams':
+            if target == ['确认', '前往挑战']:
+                stellar.auto.matched_text = '确认'
+                return ((1600, 970), (1700, 990))
+            return False
+        if state['page'] == 'waiting':
+            state['waits'] += 1
+            if state['waits'] > delay:
+                state['page'] = dialog
+            return False
+        if state['page'] == 'reset':
+            return target in ('更换编队', '重置对应关卡', '取消', '确认')
+        if state['page'] == 'unrelated':
+            return target in ('取消', '确认')
+        return target == '当前队伍'
+
+    def click(target, *args, **kwargs):
+        clicks.append((target, kwargs.get('crop')))
+        if target == '确认' and state['page'] == 'reset':
+            if confirm_click and dialog_clears:
+                state['page'] = 'details'
+            return confirm_click
+        if target == '取消' and state['page'] == 'reset':
+            state['page'] = 'teams'
+            return True
+        return False
+
+    stellar.auto.find_element.side_effect = find
+    stellar.auto.click_element.side_effect = click
+    stellar.auto.click_element_with_pos.side_effect = (
+        lambda coordinates: state.update(page='waiting') or True)
+    return clicks
+
+
+def test_team_reset_dialog_without_authorization_keeps_record_and_stops(stellar, monkeypatch):
+    clicks = _confirm_teams_with_reset_dialog(stellar, monkeypatch, allowed=False)
+    with pytest.raises(RuntimeError, match='保留原成绩'):
+        stellar.runner._confirm_apocalyptic_teams()
+    # 只点左侧取消保留成绩，绝不点右侧确认重置。
+    assert [target for target, _ in clicks] == ['取消']
+    assert clicks[0][1] == (0.30, 0.55, 0.18, 0.15)
+
+
+def test_team_reset_dialog_with_authorization_confirms_once_on_right(stellar, monkeypatch):
+    clicks = _confirm_teams_with_reset_dialog(stellar, monkeypatch, allowed=True)
+    stellar.runner._confirm_apocalyptic_teams()
+    assert clicks == [('确认', (0.50, 0.55, 0.25, 0.15))]
+
+
+def test_team_reset_dialog_authorized_but_confirm_click_fails(stellar, monkeypatch):
+    clicks = _confirm_teams_with_reset_dialog(
+        stellar, monkeypatch, allowed=True, confirm_click=False)
+    with pytest.raises(RuntimeError, match='确认按钮点击失败'):
+        stellar.runner._confirm_apocalyptic_teams()
+    assert [target for target, _ in clicks] == ['确认']
+
+
+def test_team_reset_dialog_never_clears_confirms_only_once(stellar, monkeypatch):
+    clicks = _confirm_teams_with_reset_dialog(
+        stellar, monkeypatch, allowed=True, dialog_clears=False)
+    with pytest.raises(RuntimeError, match='未返回末日幻影节点详情页'):
+        stellar.runner._confirm_apocalyptic_teams()
+    assert [target for target, _ in clicks] == ['确认']
+
+
+def test_unrelated_confirmation_is_not_treated_as_team_reset(stellar, monkeypatch):
+    clicks = _confirm_teams_with_reset_dialog(
+        stellar, monkeypatch, allowed=True, dialog='unrelated')
+    with pytest.raises(RuntimeError, match='未返回末日幻影节点详情页'):
+        stellar.runner._confirm_apocalyptic_teams()
+    assert clicks == []

@@ -74,6 +74,14 @@ class ChallengeConfigDialog(SplitFadeDialogMixin, MessageBox):
             self.stellar_enable.setChecked(bool(cfg.get_value(f"{prefix}_stellar_enable", False)))
             layout.addWidget(self.stellar_enable)
 
+        self.stellar_team_reset_enable = None
+        if prefix == "apocalyptic":
+            self.stellar_team_reset_enable = CheckBox(
+                tr("星启换队时允许重置对应关卡成绩"), content)
+            self.stellar_team_reset_enable.setChecked(
+                bool(cfg.get_value("apocalyptic_stellar_team_reset_enable", False)))
+            layout.addWidget(self.stellar_team_reset_enable)
+
         self._presets = normalize_preset_library(cfg.get_value("challenge_preset_teams", []))
         mode_row = QHBoxLayout()
         mode_row.addWidget(BodyLabel(tr("配队方式"), content))
@@ -355,6 +363,9 @@ class ChallengeConfigDialog(SplitFadeDialogMixin, MessageBox):
         values = {f"{self.prefix}_level": [self.first_level.value(), self.last_level.value()]}
         if self.stellar_enable is not None:
             values[f"{self.prefix}_stellar_enable"] = self.stellar_enable.isChecked()
+        if self.stellar_team_reset_enable is not None:
+            values["apocalyptic_stellar_team_reset_enable"] = \
+                self.stellar_team_reset_enable.isChecked()
         values[f"{self.prefix}_preset_enable"] = self.is_preset_mode()
         for index, combo in enumerate(self.preset_combos, 1):
             values[f"{self.prefix}_preset_team{index}"] = str(combo.currentData() or "").strip()

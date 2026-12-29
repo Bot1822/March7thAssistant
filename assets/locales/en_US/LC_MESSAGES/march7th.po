@@ -6422,6 +6422,10 @@ msgstr "Team {index}"
 msgid "启用星启模式"
 msgstr "Enable Starward Mode"
 
+#: app/challenge_config_dialog.py:80
+msgid "星启换队时允许重置对应关卡成绩"
+msgstr "Allow resetting stage records when changing Starward teams"
+
 #: app/challenge_config_dialog.py:77
 msgid "队伍三仅用于星启模式"
 msgstr "Team 3 is only used in Starward Mode"

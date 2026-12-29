@@ -247,6 +247,7 @@ SETTINGS = (
         ('apocalyptic_enable', 'apocalyptic_timestamp'), state_keys=('apocalyptic_timestamp',)),
     _plan('ApocalypticConfigCard', '末日幻影配置', 'challenge', 'apocalyptic',
         ('apocalyptic_level', 'apocalyptic_stellar_enable',
+         'apocalyptic_stellar_team_reset_enable',
          'apocalyptic_preset_enable', 'apocalyptic_preset_team1',
          'apocalyptic_preset_team2', 'apocalyptic_preset_team3',
          'apocalyptic_team1', 'apocalyptic_team2', 'apocalyptic_team3',)),
